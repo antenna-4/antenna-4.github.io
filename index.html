@@ -1420,7 +1420,7 @@ document.addEventListener('touchend',ev=>{
 for(const type of ['gesturestart','gesturechange','dblclick'])
   document.addEventListener(type,ev=>ev.preventDefault(),{passive:false});
 // ================= コントローラー対応 =================
-const PAD_AIM=2.8;       // 右スティックの視点速度(ラジアン/秒)
+const PAD_AIM=1.3;       // 右スティックの視点速度(ラジアン/秒)
 const PAD_DEAD=.15;
 let padMode=false, padPrev=[], padFire=false, padStateWas='', padLast=performance.now();
 
