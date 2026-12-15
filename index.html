@@ -1419,6 +1419,82 @@ document.addEventListener('touchend',ev=>{
 // 2本指のピンチ拡大も止める
 for(const type of ['gesturestart','gesturechange','dblclick'])
   document.addEventListener(type,ev=>ev.preventDefault(),{passive:false});
+// ================= コントローラー対応 =================
+const PAD_AIM=2.8;       // 右スティックの視点速度(ラジアン/秒)
+const PAD_DEAD=.15;
+let padMode=false, padPrev=[], padFire=false, padStateWas='', padLast=performance.now();
+
+const padCss=document.createElement('style');
+padCss.textContent='body.pad .btn:not(#plant),body.pad #stick{display:none!important}';
+document.head.append(padCss);
+
+function setPadMode(on){
+  if(padMode===on) return;
+  padMode=on;
+  document.body.classList.toggle('pad',on);
+  if(on){ move={x:0,y:0}; movePtr=null; $('stick').style.display='none'; }
+  else { move={x:0,y:0}; endFire(); if(typeof planting!=='undefined') planting=false; }
+}
+// 画面をタッチしたらタッチ操作に戻す
+addEventListener('touchstart',()=>setPadMode(false),{capture:true,passive:true});
+addEventListener('gamepaddisconnected',()=>{
+  if(![...navigator.getGamepads()].some(Boolean)) setPadMode(false);
+});
+
+function stick(x,y){
+  const m=Math.hypot(x,y);
+  if(m<PAD_DEAD) return [0,0];
+  const k=(m-PAD_DEAD)/(1-PAD_DEAD)/m;   // 中心付近を細かく操作できるようにする
+  return [x*k,y*k];
+}
+function padLoop(){
+  requestAnimationFrame(padLoop);
+  const now=performance.now(), dt=Math.min((now-padLast)/1000,.05);
+  padLast=now;
+  const pad=[...navigator.getGamepads()].find(p=>p&&p.connected);
+  if(!pad) return;
+
+  const b=i=>!!pad.buttons[i]?.pressed;
+  const [lx,ly]=stick(pad.axes[0],pad.axes[1]);
+  const [rx,ry]=stick(pad.axes[2],pad.axes[3]);
+  const any=pad.buttons.some(x=>x.pressed)||lx||ly||rx||ry;
+  if(any) setPadMode(true);
+  if(!padMode) return;
+
+  const edge=i=>b(i)&&!padPrev[i];
+  // 0:B(下) 1:A(右) 2:Y(左) 3:X(上) 4:L 6:ZL 7:ZR 9:+/Start
+  if(state==='intro'){ if(any&&now-introAt>500) finishIntro(); }
+  else if(state==='buy'){ if(edge(1)||edge(9)) endBuy(); }
+  else if(state==='play'){
+    if(edge(0)) jump();
+    if(edge(1)) slideButton();
+    if(edge(2)) useAbility(0);
+    if(edge(3)) useAbility(1);
+    if(edge(4)) reload();
+  }
+
+  // 移動と視点
+  if(state==='play'||state==='ready'){
+    move={x:lx,y:ly};
+    const k=PAD_AIM*(scoping?.45:1)*dt;
+    yaw-=rx*Math.abs(rx)*k*1.6+rx*k*.0;
+    pitch-=ry*Math.abs(ry)*k*1.6;
+  } else move={x:0,y:0};
+
+  // ZR:撃つ(スナイパーは押している間スコープ、離して発射)
+  const fire=pad.buttons[7]?.value>.5||b(7);
+  if(fire&&!padFire) startFire();
+  if(!fire&&padFire) endFire();
+  if(fire&&state==='play'&&padStateWas!=='play') startFire(); // 押したままラウンド開始
+  padFire=fire;
+
+  // ZL長押し:スパイク設置
+  if(typeof planting!=='undefined') planting=b(6);
+
+  padStateWas=state;
+  padPrev=pad.buttons.map(x=>x.pressed);
+}
+requestAnimationFrame(padLoop);
 // ================= 起動 =================
 resize(); loadMap(); resetPlayer(); buildGun(); drawRadarBase();
 show('title');
