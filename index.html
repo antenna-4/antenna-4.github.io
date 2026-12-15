@@ -527,7 +527,7 @@ const ABILITIES={
   dash: {name:'ダッシュ', desc:'瞬間的に加速。2キルで回復', uses:1},
   smoke:{name:'スモーク', desc:'前方に煙。視線を切る',      uses:1},
   flash:{name:'フラッシュ',desc:'見ていた敵の目をくらます',  uses:2},
-  recon:{name:'リコン',   desc:'4秒間、敵が壁越しに見える',  uses:1}
+  recon:{name:'リコン',   desc:'7秒間、敵が壁越しに見える',  uses:1}
 };
 let weapon=WEAPONS[0];
 let loadout=['dash','flash'];
@@ -738,7 +738,7 @@ function useAbility(slot){
     }
     $('white').style.opacity=.6; sound(.4,.2,8000); guitar(880,0,.4);
   }
-  if(id==='recon'){ recon=4; guitar(440,0,.5); guitar(660,.15,.5); }
+  if(id==='recon'){ recon=7; guitar(440,0,.5); guitar(660,.15,.5); }
 }
 
 // ================= 機動 =================
