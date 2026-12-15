@@ -1495,16 +1495,7 @@ function padLoop(){
   padPrev=pad.buttons.map(x=>x.pressed);
 }
 requestAnimationFrame(padLoop);
-// ===== コントローラー診断(原因が分かったら削除) =====
-const padDebug=document.createElement('div');
-padDebug.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;font:11px monospace;color:#0f0;background:#000a;padding:4px 6px;pointer-events:none;white-space:pre';
-document.body.append(padDebug);
-setInterval(()=>{
-  const pads=[...navigator.getGamepads()].filter(Boolean);
-  padDebug.textContent=pads.length
-    ? pads.map(p=>`${p.id}\nmapping: ${p.mapping||'(標準ではない)'}\n押したボタン番号: ${p.buttons.map((x,i)=>x.pressed?i:'').join(' ')}\n軸: ${p.axes.map(a=>a.toFixed(1)).join(' ')}`).join('\n')
-    : 'コントローラー未検出(ボタンを押してみてください)';
-},100);
+
 // ================= 起動 =================
 resize(); loadMap(); resetPlayer(); buildGun(); drawRadarBase();
 show('title');
