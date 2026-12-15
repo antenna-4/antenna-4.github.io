@@ -1495,7 +1495,99 @@ function padLoop(){
   padPrev=pad.buttons.map(x=>x.pressed);
 }
 requestAnimationFrame(padLoop);
+// ===== 設置後にやられたら観戦 =====
+let downed=false, specInit=false, specLast=performance.now();
+const specPos=V(), specLook=V();
+const specCss=document.createElement('style');
+specCss.textContent='body.spec .btn,body.spec #cross,body.spec #acc,body.spec #scope,body.spec #stick,body.spec #ammo,body.spec #dmg{display:none!important}';
+document.head.append(specCss);
 
+function goDown(){
+  downed=true; specInit=false;
+  player.hp=1;                      // ここで0にすると負けになるので、観戦中は1のままにする
+  firing=false; scoping=false; move={x:0,y:0};
+  movePtr=null; $('stick').style.display='none';
+  document.body.classList.add('spec');
+  $('white').style.opacity=.5;
+  feed('YOU DOWN'); guitar(82.4,0,1.4); orch(147,.1);
+  navigator.vibrate?.(200);
+}
+
+// 設置後にHPが0になったら、負けにせず観戦へ
+const updateBotAlive=updateBot;
+updateBot=function(b,dt){
+  updateBotAlive(b,dt);
+  if(spike&&!downed&&player.hp<=0) goDown();
+};
+
+// 観戦中は操作を受け付けない
+const _startFire=startFire;     startFire=function(...a){ if(!downed) _startFire(...a); };
+const _useAbility=useAbility;   useAbility=function(...a){ if(!downed) _useAbility(...a); };
+const _jump=jump;               jump=function(...a){ if(!downed) _jump(...a); };
+const _slideButton=slideButton; slideButton=function(...a){ if(!downed) _slideButton(...a); };
+const _reload=reload;           reload=function(...a){ if(!downed) _reload(...a); };
+
+// 観戦カメラ:解除しようとしている敵、いなければスパイクに近い敵を後ろから映す
+const hudAlive=updateHud;
+updateHud=function(){
+  hudAlive();
+  gun.visible=!downed;
+  if(!downed) return;
+  const now=performance.now(), dt=Math.min((now-specLast)/1000,.05);
+  specLast=now;
+  firing=false; scoping=false;
+  // やられた本人は遠くに置く(敵に狙われず、視界にも入らない)
+  player.pos.set(1000,0,1000); player.vx=player.vz=0;
+  if(state!=='play'&&state!=='end'&&state!=='over') return;
+
+  let tgt=defuser&&defuser.hp>0?defuser:null;
+  if(!tgt&&spike) for(const b of bots){
+    if(b.hp<=0) continue;
+    if(!tgt||b.g.position.distanceTo(spike.pos)<tgt.g.position.distanceTo(spike.pos)) tgt=b;
+  }
+  let focus, pos;
+  if(tgt){
+    const r=tgt.g.rotation.y, f=V(Math.sin(r),0,Math.cos(r));
+    focus=V(tgt.g.position.x,1.4,tgt.g.position.z);
+    pos=focus.clone().addScaledVector(f,-3.2); pos.y=2.6;
+  } else {
+    focus=spike?spike.pos.clone():V(); focus.y=.5;
+    pos=V(focus.x+5,5,focus.z+5);
+  }
+  if(!specInit){ specPos.copy(pos); specLook.copy(focus); specInit=true; }
+  const k=Math.min(1,dt*5);
+  specPos.lerp(pos,k); specLook.lerp(focus,k);
+  camera.position.copy(specPos);
+  camera.lookAt(specLook);
+
+  $('hp').textContent='♥ 0 ダウン(観戦中)';
+  if(state==='play') $('msg').textContent='ダウン! スパイクの行方を見守ろう';
+};
+
+// 観戦中は、ミニマップに敵が全員映る
+const radarAlive=drawRadar;
+drawRadar=function(){
+  radarAlive();
+  if(!downed) return;
+  radar.fillStyle='#ff4655';
+  for(const b of bots){
+    if(b.hp<=0) continue;
+    radar.beginPath(); radar.arc(...toRadar(b.g.position),7,0,7); radar.fill();
+  }
+};
+
+// ラウンドの結果:やられていたら、勝っても装備を失う
+const endRoundAlive=endRound;
+endRound=function(won,reason){
+  if(downed) player.hp=0;
+  endRoundAlive(won,reason);
+};
+const newRoundAlive=newRound;
+newRound=function(){
+  downed=false;
+  document.body.classList.remove('spec');
+  newRoundAlive();
+};
 // ================= 起動 =================
 resize(); loadMap(); resetPlayer(); buildGun(); drawRadarBase();
 show('title');
