@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>GYRO STRIKE</title>
 <style>
-*{margin:0;padding:0;box-	
-
-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#111;color:#fff;font-family:sans-serif;touch-action:none}
 canvas{display:block}
 .hud{position:fixed;pointer-events:none;text-shadow:0 0 4px #000;font-weight:bold}
@@ -169,80 +167,102 @@ const stone = (hue,moss) => lambert(texture(g=>{
 }));
 
 // ================= マップ =================
-// #壁  =低い箱  T高い箱  a通路の上の梁
+// #壁  =低い段差(1.2)  T高い段差(2.4)  a上部の梁/渡り通路
 const MAPS=[
-{name:'DUNE TOWN',spawn:[8,19],bots:[[2,1],[8,1],[12,1],[18,1],[5,5]],sites:[[4,10],[16,10]],grid:[
+{name:'DUNE TOWN',h:4.2,spawn:[10,19],bots:[[3,2],[10,2],[17,2],[2,10],[18,10]],sites:[[4,8],[16,8]],grid:[
 "#####################",
-"#.........#.........#",
-"#.=...=...#...=...=.#",
-"#.........a.........#",
-"#..##a##..#..##a##..#",
-"#..#...#.....#...#..#",
-"#..a.T.#..=..#.T.a..#",
-"#..#...a.....a...#..#",
-"##a###.###a###.###a##",
-"#.....=.#...#.=.....#",
-"#.T.....a.=.a.....T.#",
-"#.....=.#...#.=.....#",
-"##a###.###a###.###a##",
-"#..#...a.....a...#..#",
-"#..a.T.#..=..#.T.a..#",
-"#..#...#.....#...#..#",
-"#..##a##..#..##a##..#",
-"#.........a.........#",
-"#.=...=...#...=...=.#",
-"#.........#.........#",
+"#...................#",
+"#..###..=====..###..#",
+"#..#.............#..#",
+"#..a...#.....#...a..#",
+"#......#.....#......#",
+"#..==..a.....a..==..#",
+"#...................#",
+"#...#...........#...#",
+"#...#...........#...#",
+"#..a.....===.....a..#",
+"#...................#",
+"#..###..a...a..###..#",
+"#..#.............#..#",
+"#..#...=====...#...#",
+"#..a.............a..#",
+"#......##...##......#",
+"#..==...........==..#",
+"#...................#",
+"#..........a........#",
 "#####################"]},
-{name:'HARBOR',spawn:[10,19],bots:[[2,1],[9,1],[16,1],[18,6],[2,6]],sites:[[4,11],[17,9]],grid:[
+{name:'HARBOR',h:4.5,spawn:[10,19],bots:[[2,2],[10,1],[18,2],[3,9],[17,9]],sites:[[3,7],[17,7]],grid:[
 "#####################",
-"#....#........#.....#",
-"#.TT.#..=..=..#..=..#",
-"#.TT.a........a.....#",
-"#....#..TT....###a###",
-"##a###..TT....#.....#",
-"#........=....#..T..#",
-"#..=..........a..=..#",
-"#.....###a#####.....#",
-"###a###.....#.......#",
-"#.....#..=..#..==...#",
-"#..T..a.....a.......#",
-"#.....#.....#...#####",
-"#..=..#..T..#...#...#",
-"#.....###a###.....=.#",
-"###a###.....#...#...#",
-"#.......=...a...##a##",
-"#..==.......#.......#",
-"#.......#...#..TT...#",
-"#.......#...........#",
+"#...................#",
+"#..####..===..####..#",
+"#..#.............#..#",
+"#..a...##...##...a..#",
+"#...................#",
+"#..TT...........TT..#",
+"#...................#",
+"#..###..a...a..###..#",
+"#..#.............#..#",
+"#..a.....===.....a..#",
+"#...................#",
+"#..==..##...##..==..#",
+"#...................#",
+"#..a...#.....#...a..#",
+"#......#..a..#......#",
+"#..###.........###..#",
+"#..#.............#..#",
+"#..===.........===..#",
+"#...................#",
 "#####################"]},
-{name:'TEMPLE',spawn:[8,18],bots:[[2,1],[6,1],[11,1],[18,1],[18,8]],sites:[[3,10],[17,9]],grid:[
+{name:'TEMPLE',h:4.8,spawn:[10,19],bots:[[3,2],[10,2],[17,2],[2,11],[18,11]],sites:[[4,7],[16,7]],grid:[
 "#####################",
-"#.......#...........#",
-"#..=....#..#..#..#..#",
-"#.......a...........#",
-"#..###..#..#..#..#..#",
-"#..#T...#...........#",
-"#..#=...#####aa######",
-"#..##a###.....#.....#",
-"#.........=.=.#..=..#",
-"####..#.......a.....#",
-"#.....#..TTT..#..T..#",
-"#.=...a..T.T..#.....#",
-"#.....#..a.a..###a###",
-"###a###.......#.....#",
-"#.....#.=...=.a...=.#",
-"#..T..#.......#.....#",
-"#.....###aa####..#..#",
-"#..=..#.......#..#..#",
-"#.....a...=...a.....#",
-"#.....#.......#..=..#",
+"#...................#",
+"#..==..###a###..==..#",
+"#......#.....#......#",
+"#..a...a.....a...a..#",
+"#...................#",
+"#..###...........###..",
+"#......#.....#......#",
+"#..==..a.....a..==..#",
+"#...................#",
+"#..a.....===.....a..#",
+"#......#.....#......#",
+"#..###..a...a..###..#",
+"#......#.....#......#",
+"#..==...........==..#",
+"#..a...##...##...a..#",
+"#...................#",
+"#..###..=====..###..#",
+"#...................#",
+"#.........a.........#",
+"#####################"]},
+{name:'METAL WORKS',h:6.5,spawn:[10,19],bots:[[2,2],[10,1],[18,2],[4,9],[16,9]],sites:[[3,8],[17,8]],grid:[
+"#####################",
+"#...................#",
+"#..==..T==a==T..==..#",
+"#..#...........#..#..#",
+"#..a...##...##...a..#",
+"#......#.....#......#",
+"#..TT..a..=..a..TT..#",
+"#.........=.........#",
+"#..###...........###..",
+"#..#.....=a=.....#..#",
+"#..a...##...##...a..#",
+"#......#.....#......#",
+"#..==..a..=..a..==..#",
+"#.........=.........#",
+"#..TT..##...##..TT..#",
+"#..#.............#..#",
+"#..a...=====...a..#..",
+"#..#.............#..#",
+"#..==...........==..#",
+"#.........a.........#",
 "#####################"]}
 ];
 const S=3.5, N=21, H=4;
 const BASE=2.5, EDGE=9.5*BASE; // 景色は元の大きさで作ってから拡大する
 const world = c => (c-10)*S;
 const cell = v => Math.round(v/S)+10;
-const walkable = ch => ch==='.' || ch==='a';
+const walkable = ch => ch==='.' || ch==='a' || ch==='=' || ch==='T';
 const cellPos = ([c,r]) => V(world(c),0,world(r));
 
 function floorMat(draw){ const t=texture(draw); t.repeat.set(N,N); return lambert(t); }
@@ -265,7 +285,10 @@ const THEMES=[
  floor:floorMat(g=>{ fill(g,'#7d8488'); noise(g,4000); g.strokeStyle='#545b60'; g.lineWidth=4; g.strokeRect(0,0,256,256); })},
 {sky:['#3b2d63','#ff9e6b'],fog:0xd98a78,hemi:[0xffd9c0,0x45405a],sun:0xffb070,
  a:stone(90,true),b:stone(30,true),low:stone(40,false),tall:stone(220,true),beam:solid(0xa8332a),
- floor:floorMat(g=>{ fill(g,'#565a50'); for(const x of [0,128]) for(const y of [0,128]) fill(g,`hsl(70,8%,${40+Math.random()*14}%)`,x+4,y+4,120,120); noise(g,4000); })}
+ floor:floorMat(g=>{ fill(g,'#565a50'); for(const x of [0,128]) for(const y of [0,128]) fill(g,`hsl(70,8%,${40+Math.random()*14}%)`,x+4,y+4,120,120); noise(g,4000); })},
+{sky:['#263445','#8fa4b8'],fog:0x7e93a6,hemi:[0xcce0f2,0x3b444e],sun:0xffe2b0,
+ a:metal,b:container('#36495e'),low:metal,tall:container('#d97724'),beam:metal,
+ floor:floorMat(g=>{ fill(g,'#49525c'); noise(g,4000); g.strokeStyle='#2c333b'; g.lineWidth=5; g.strokeRect(0,0,256,256); for(let x=0;x<256;x+=64) fill(g,'#ffffff12',x,0,4,256); })}
 ];
 
 const stage=new THREE.Group(); scene.add(stage);
@@ -356,6 +379,26 @@ function(){ // 寺
     const h=40+Math.random()*45,r=h*.9;
     C(0,r,h,mount,x,h/2,z,9); C(0,r*.28,h*.28,snow,x,h*.87,z,9);
   });
+},
+function(){ // メタルワークス（工場・煙突・クレーン）
+  ground(0x2c3540,-.1);
+  const steel=solid(0x4c5866),orange=solid(0xd97724),dark=solid(0x252c34),glow=solid(0xff9933);
+  edges((at,rot)=>{
+    for(let t=-EDGE;t<=EDGE;t+=4.75){ B(.25,2.2,.25,steel,...at(t,1.1)); B(.35,.35,.35,orange,...at(t,2.25)); }
+    for(const y of [.8,1.6]) B(47.5,.12,.12,steel,...at(0,y)).rotation.y=rot;
+  });
+  for(const x of [-36,36]){
+    C(2.2,3.4,28,dark,x,14,-45,10);
+    C(2.5,2.5,1.4,orange,x,27.5,-45,10);
+    add(new THREE.SphereGeometry(1.5,8,8),glow,x,28.8,-45);
+  }
+  B(68,2.2,3,orange,0,25,-42);
+  for(const x of [-26,0,26]) B(2.2,25,2.2,steel,x,12.5,-42);
+  scatter(10,70,150,(x,z)=>{
+    const h=8+Math.random()*14;
+    B(10,h,7,steel,x,h/2,z);
+    B(10.4,1.2,7.4,orange,x,h,z);
+  });
 }
 ];
 
@@ -375,6 +418,7 @@ function loadMap(){
   let i;
   do{ i=Math.random()*MAPS.length|0; }while(i===mapIndex);
   mapIndex=i; current=MAPS[i]; MAP=current.grid;
+  const h=current.h||H;
   const t=THEMES[i];
   stage.children.forEach(m=>m.geometry.dispose());
   stage.clear(); walls.length=0;
@@ -385,13 +429,13 @@ function loadMap(){
   MAP.forEach((row,r)=>[...row].forEach((ch,c)=>{
     const x=world(c), z=world(r);
     if(r===0||c===0||r===N-1||c===N-1){
-      walls.push({min:[x-S/2,0,z-S/2],max:[x+S/2,12,z+S/2]});
+      walls.push({min:[x-S/2,0,z-S/2],max:[x+S/2,14,z+S/2]});
       return;
     }
-    if(ch==='#') block(x,z,0,H,r>6&&r<14?t.b:t.a);
+    if(ch==='#') block(x,z,0,h,r>6&&r<14?t.b:t.a);
     if(ch==='=') block(x,z,0,1.2,t.low);
     if(ch==='T') block(x,z,0,2.4,t.tall);
-    if(ch==='a') block(x,z,2.7,H,t.beam);
+    if(ch==='a') block(x,z,h-1.3,h,t.beam);
   }));
   current.sites.forEach(([c,r],n)=>{
     add(new THREE.PlaneGeometry(3,3),siteMats[n],world(c),.01,world(r)).rotation.x=-Math.PI/2;
@@ -575,15 +619,14 @@ function makeBot(start,n){
   const stun=new THREE.Mesh(new THREE.TorusGeometry(.28,.05,6,16),stunMat);
   stun.position.y=2.05; stun.rotation.x=Math.PI/2; stun.visible=false; g.add(stun);
   g.position.copy(cellPos(start)); scene.add(g);
-  return {g,n,ghost,stun,hp:100,see:0,cool:0,lost:0,chase:0,blind:0,ping:0,foot:0,
+  return {g,n,hp:100,see:0,cool:0,lost:0,chase:0,blind:0,ping:0,foot:0,
     goal:randomPoint(),way:null,path:0,strafe:1,st:0,post:null,holding:false};
 }
-// 出待ち位置:プレイヤー側から少し離れた、壁のそばのマス
 function ambushPost(used){
   const spawn=cellPos(current.spawn);
   for(let i=0;i<300;i++){
     const [c,r]=randomCell(), p=cellPos([c,r]), d=p.distanceTo(spawn);
-    const cover=[[1,0],[-1,0],[0,1],[0,-1]].some(([x,y])=>'#=T'.includes(MAP[r+y]?.[c+x]));
+    const cover=[[1,0],[-1,0],[0,1],[0,-1]].some(([x,y])=>'#'.includes(MAP[r+y]?.[c+x]));
     if(cover&&d>18&&d<45&&used.every(u=>u.distanceTo(p)>7)){ used.push(p); return p; }
   }
   return randomPoint();
@@ -647,7 +690,7 @@ $('buy').addEventListener('click',ev=>{
   } else {
     const w=WEAPONS[+b.dataset.i];
     if(w===weapon||w.price>money+refund) return;
-    money+=refund-w.price; refund=w.price; // 同じ購入時間内なら返金
+    money+=refund-w.price; refund=w.price;
     weapon=w; player.ammo=w.mag; buildGun();
   }
   guitar(220,0,.3); drawBuy();
@@ -660,7 +703,7 @@ function endBuy(){
 function endRound(won){
   won?win++:lose++;
   money=Math.min(9000,money+(won?3000:1900));
-  if(player.hp<=0){ weapon=WEAPONS[0]; player.armor=0; } // やられたら装備を失う
+  if(player.hp<=0){ weapon=WEAPONS[0]; player.armor=0; }
   firing=false; scoping=false; move={x:0,y:0}; movePtr=null; $('stick').style.display='none';
   $('msg').textContent=won?'ROUND WIN':'ROUND LOST';
   state=win>=5||lose>=5?'over':'end'; timer=3;
@@ -881,10 +924,10 @@ function updateBot(b,dt){
     b.see=Math.max(0,b.see-dt); b.chase-=dt; b.lost+=dt;
     const here=V(player.pos.x,0,player.pos.z);
     let face=null;
-    if(b.chase>0){ b.holding=false; }                       // 見失った場所を追う
+    if(b.chase>0){ b.holding=false; }
     else if(tactic==='rush'){
       speed=4.3;
-      if(roundTime>9&&b.lost>1.5){ b.goal=here; b.lost=0; } // サイトを抜けて突撃
+      if(roundTime>9&&b.lost>1.5){ b.goal=here; b.lost=0; }
     } else if(tactic==='ambush'&&roundTime<30){
       b.goal=b.post.clone();
       if(p.distanceTo(b.post)<.6){ b.holding=true; face=nextStep(p,cellPos(current.spawn)); }
@@ -901,13 +944,12 @@ function updateBot(b,dt){
     } else if(face) b.g.rotation.y=Math.atan2(face.x-p.x,face.z-p.z);
   }
   p.x+=mx*speed*dt; p.z+=mz*speed*dt;
-  for(const o of bots){ // ボット同士が重ならないように
+  for(const o of bots){
     if(o===b||o.hp<=0) continue;
     const x=p.x-o.g.position.x, z=p.z-o.g.position.z, l=Math.hypot(x,z);
     if(l>0&&l<.9){ p.x+=x/l*(.9-l)*.5; p.z+=z/l*(.9-l)*.5; }
   }
   collide(p);
-  // 足音
   b.foot-=dt;
   const near=p.distanceTo(player.pos);
   if((mx||mz)&&near<18&&b.foot<=0){ b.foot=.38; b.ping=.5; sound(.22*(1-near/18),.07,350); }
@@ -1305,13 +1347,12 @@ function postNear(site,used){
   const c=cellPos(site);
   for(let i=0;i<300;i++){
     const [x,y]=randomCell(), p=cellPos([x,y]), d=p.distanceTo(c);
-    const cover=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>'#=T'.includes(MAP[y+b]?.[x+a]));
+    const cover=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>'#'.includes(MAP[y+b]?.[x+a]));
     if(cover&&d<16&&used.every(u=>u.distanceTo(p)>4)){ used.push(p); return p; }
   }
   return c;
 }
 planRound=function(){
-  // ambush:サイトで待つ / rush:前に出る / spread:巡回
   tactic=['ambush','ambush','ambush','rush','spread'][Math.random()*5|0];
   roundTime=0;
   const main=Math.random()*2|0, stack=Math.random()<.4?4:3, used=[];
@@ -1328,7 +1369,7 @@ updateBot=function(b,dt){
     const from=V(p.x,1.6,p.z), d=camera.position.clone().sub(from), dist=d.length();
     const seeing=dist<55&&wallDist(from,d.normalize())>dist&&!smoked(from,camera.position);
     const free=!defuser||defuser===b||defuser.hp<=0;
-    if(b.blind<=0&&far<2.7&&!seeing&&free){ // 解除
+    if(b.blind<=0&&far<2.7&&!seeing&&free){
       if(defuser!==b){ defuser=b; defuse=0; }
       defuse+=dt; b.ping=.2; b.cool-=dt; b.stun.visible=false;
       b.g.rotation.y=Math.atan2(spike.pos.x-p.x,spike.pos.z-p.z);
@@ -1373,7 +1414,7 @@ updateHud=function(){
     } else {
       spike.t-=dt; spike.next-=dt;
       spike.light.rotation.y+=dt*4;
-      if(spike.next<=0){ // 残り時間が少ないほど速く鳴る
+      if(spike.next<=0){
         spike.next=spike.t>15?1:spike.t>7?.5:.2;
         beep(spike.t>7?880:1320);
         spike.light.visible=!spike.light.visible;
@@ -1407,20 +1448,18 @@ addEventListener('touchstart',ev=>{
 },{capture:true,passive:true});
 
 document.addEventListener('touchend',ev=>{
-  if(ev.target.closest('input,label')) return; // 感度スライダーはそのまま
-  if(ev.cancelable) ev.preventDefault();       // ダブルタップ拡大を止める
-  // 止めると「クリック」も消えるので、ボタンは代わりに押す
+  if(ev.target.closest('input,label')) return;
+  if(ev.cancelable) ev.preventDefault();
   const t=ev.changedTouches[0];
   const moved=tapStart&&Math.hypot(t.clientX-tapStart.x,t.clientY-tapStart.y)>12;
   const target=ev.target.closest('button,#cards div');
   if(target&&!moved&&!target.disabled) target.click();
 },{passive:false});
 
-// 2本指のピンチ拡大も止める
 for(const type of ['gesturestart','gesturechange','dblclick'])
   document.addEventListener(type,ev=>ev.preventDefault(),{passive:false});
 // ================= コントローラー対応 =================
-const PAD_AIM=1.3;       // 右スティックの視点速度(ラジアン/秒)
+const PAD_AIM=1.3;
 const PAD_DEAD=.15;
 let padMode=false, padPrev=[], padFire=false, padStateWas='', padLast=performance.now();
 
@@ -1435,7 +1474,6 @@ function setPadMode(on){
   if(on){ move={x:0,y:0}; movePtr=null; $('stick').style.display='none'; }
   else { move={x:0,y:0}; endFire(); if(typeof planting!=='undefined') planting=false; }
 }
-// 画面をタッチしたらタッチ操作に戻す
 addEventListener('touchstart',()=>setPadMode(false),{capture:true,passive:true});
 addEventListener('gamepaddisconnected',()=>{
   if(![...navigator.getGamepads()].some(Boolean)) setPadMode(false);
@@ -1444,7 +1482,7 @@ addEventListener('gamepaddisconnected',()=>{
 function stick(x,y){
   const m=Math.hypot(x,y);
   if(m<PAD_DEAD) return [0,0];
-  const k=(m-PAD_DEAD)/(1-PAD_DEAD)/m;   // 中心付近を細かく操作できるようにする
+  const k=(m-PAD_DEAD)/(1-PAD_DEAD)/m;
   return [x*k,y*k];
 }
 function padLoop(){
@@ -1462,7 +1500,6 @@ function padLoop(){
   if(!padMode) return;
 
   const edge=i=>b(i)&&!padPrev[i];
-  // 0:B(下) 1:A(右) 2:Y(左) 3:X(上) 4:L 6:ZL 7:ZR 9:+/Start
   if(state==='intro'){ if(any&&now-introAt>500) finishIntro(); }
   else if(state==='buy'){ if(edge(1)||edge(9)) endBuy(); }
   else if(state==='play'){
@@ -1473,7 +1510,6 @@ function padLoop(){
     if(edge(4)) reload();
   }
 
-  // 移動と視点
   if(state==='play'||state==='ready'){
     move={x:lx,y:ly};
     const k=PAD_AIM*(scoping?.45:1)*dt;
@@ -1481,14 +1517,12 @@ function padLoop(){
     pitch-=ry*Math.abs(ry)*k*1.6;
   } else move={x:0,y:0};
 
-  // ZR:撃つ(スナイパーは押している間スコープ、離して発射)
   const fire=pad.buttons[7]?.value>.5||b(7);
   if(fire&&!padFire) startFire();
   if(!fire&&padFire) endFire();
-  if(fire&&state==='play'&&padStateWas!=='play') startFire(); // 押したままラウンド開始
+  if(fire&&state==='play'&&padStateWas!=='play') startFire();
   padFire=fire;
 
-  // ZL長押し:スパイク設置
   if(typeof planting!=='undefined') planting=b(6);
 
   padStateWas=state;
@@ -1504,7 +1538,7 @@ document.head.append(specCss);
 
 function goDown(){
   downed=true; specInit=false;
-  player.hp=1;                      // ここで0にすると負けになるので、観戦中は1のままにする
+  player.hp=1;
   firing=false; scoping=false; move={x:0,y:0};
   movePtr=null; $('stick').style.display='none';
   document.body.classList.add('spec');
@@ -1513,21 +1547,18 @@ function goDown(){
   navigator.vibrate?.(200);
 }
 
-// 設置後にHPが0になったら、負けにせず観戦へ
 const updateBotAlive=updateBot;
 updateBot=function(b,dt){
   updateBotAlive(b,dt);
   if(spike&&!downed&&player.hp<=0) goDown();
 };
 
-// 観戦中は操作を受け付けない
 const _startFire=startFire;     startFire=function(...a){ if(!downed) _startFire(...a); };
 const _useAbility=useAbility;   useAbility=function(...a){ if(!downed) _useAbility(...a); };
 const _jump=jump;               jump=function(...a){ if(!downed) _jump(...a); };
 const _slideButton=slideButton; slideButton=function(...a){ if(!downed) _slideButton(...a); };
 const _reload=reload;           reload=function(...a){ if(!downed) _reload(...a); };
 
-// 観戦カメラ:解除しようとしている敵、いなければスパイクに近い敵を後ろから映す
 const hudAlive=updateHud;
 updateHud=function(){
   hudAlive();
@@ -1536,7 +1567,6 @@ updateHud=function(){
   const now=performance.now(), dt=Math.min((now-specLast)/1000,.05);
   specLast=now;
   firing=false; scoping=false;
-  // やられた本人は遠くに置く(敵に狙われず、視界にも入らない)
   player.pos.set(1000,0,1000); player.vx=player.vz=0;
   if(state!=='play'&&state!=='end'&&state!=='over') return;
 
@@ -1564,7 +1594,6 @@ updateHud=function(){
   if(state==='play') $('msg').textContent='ダウン! スパイクの行方を見守ろう';
 };
 
-// 観戦中は、ミニマップに敵が全員映る
 const radarAlive=drawRadar;
 drawRadar=function(){
   radarAlive();
@@ -1576,7 +1605,6 @@ drawRadar=function(){
   }
 };
 
-// ラウンドの結果:やられていたら、勝っても装備を失う
 const endRoundAlive=endRound;
 endRound=function(won,reason){
   if(downed) player.hp=0;
