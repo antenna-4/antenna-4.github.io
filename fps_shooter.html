@@ -1399,6 +1399,26 @@ drawRadar=function(){
   radar.fillStyle='#ffd83b';
   radar.beginPath(); radar.moveTo(x,y-11); radar.lineTo(x+9,y); radar.lineTo(x,y+11); radar.lineTo(x-9,y); radar.fill();
 };
+// ================= ダブルタップ拡大の防止 =================
+let tapStart=null;
+addEventListener('touchstart',ev=>{
+  const t=ev.changedTouches[0];
+  tapStart={x:t.clientX,y:t.clientY};
+},{capture:true,passive:true});
+
+document.addEventListener('touchend',ev=>{
+  if(ev.target.closest('input,label')) return; // 感度スライダーはそのまま
+  if(ev.cancelable) ev.preventDefault();       // ダブルタップ拡大を止める
+  // 止めると「クリック」も消えるので、ボタンは代わりに押す
+  const t=ev.changedTouches[0];
+  const moved=tapStart&&Math.hypot(t.clientX-tapStart.x,t.clientY-tapStart.y)>12;
+  const target=ev.target.closest('button,#cards div');
+  if(target&&!moved&&!target.disabled) target.click();
+},{passive:false});
+
+// 2本指のピンチ拡大も止める
+for(const type of ['gesturestart','gesturechange','dblclick'])
+  document.addEventListener(type,ev=>ev.preventDefault(),{passive:false});
 // ================= 起動 =================
 resize(); loadMap(); resetPlayer(); buildGun(); drawRadarBase();
 show('title');
